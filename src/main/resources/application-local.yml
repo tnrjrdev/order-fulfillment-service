@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/order_fulfillment
+    username: order_app
+    password: order_app
+  kafka:
+    bootstrap-servers: kafka:9092

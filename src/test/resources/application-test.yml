@@ -1,0 +1,7 @@
+spring:
+  jpa:
+    show-sql: false
+  kafka:
+    consumer:
+      properties:
+        spring.json.trusted.packages: com.portfolio.orderfulfillment.messaging.event

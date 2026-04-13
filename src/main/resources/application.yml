@@ -1,0 +1,74 @@
+spring:
+  application:
+    name: order-fulfillment-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/order_fulfillment}
+    username: ${DB_USERNAME:order_app}
+    password: ${DB_PASSWORD:order_app}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+    show-sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+    consumer:
+      group-id: order-fulfillment-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.portfolio.orderfulfillment.messaging.event
+        spring.json.value.default.type: com.portfolio.orderfulfillment.messaging.event.OrderEvent
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  info:
+    env:
+      enabled: true
+
+server:
+  error:
+    include-message: always
+
+info:
+  app:
+    name: Order Fulfillment Service
+    description: Senior backend portfolio project with security, messaging and observability
+
+app:
+  monitoring:
+    overdue-orders-gauge-cache-seconds: 30
+  security:
+    jwt-secret: ${JWT_SECRET:change-me-change-me-change-me-change-me-1234567890}
+    access-token-expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+    users:
+      - username: operations
+        password: operations123
+        roles:
+          - OPERATIONS
+      - username: admin
+        password: admin123
+        roles:
+          - ADMIN
+          - OPERATIONS
+  messaging:
+    topics:
+      order-events: order.events.v1
